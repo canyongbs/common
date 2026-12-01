@@ -8,6 +8,7 @@ This page explains **why** we work this way and the ideas behind it. The rules t
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Deciding whether a ticket needs slicing, and planning the slices | [`planning-reviewable-slices`](../../.ai/skills/planning-reviewable-slices/SKILL.md)                                                                              |
 | Building the stack, opening the pull requests and landing them   | [`building-and-landing-stacks`](../../.ai/skills/building-and-landing-stacks/SKILL.md)                                                                            |
+| Writing a pull request's title and description                   | [`writing-pull-requests`](../../.ai/skills/writing-pull-requests/SKILL.md)                                                                                        |
 | Reviewing a slice                                                | [`reviewing-reviewable-slices`](../../.ai/skills/reviewing-reviewable-slices/SKILL.md)                                                                            |
 | Keeping unfinished work away from customers while it lands       | [Landing Work Customers Can't See Yet](./landing-work-customers-cant-see-yet.md) and [`hiding-unfinished-work`](../../.ai/skills/hiding-unfinished-work/SKILL.md) |
 
@@ -43,7 +44,7 @@ There are two kinds of slice:
 - A **concept slice** is one complete behaviour carried through all its layers: its data, logic, job, notification, policy, user interface and tests. Almost every slice is one of these.
 - A **foundation slice** is shared groundwork (a migration, a base model, a factory, a flag class) that two or more concept slices depend on, shipped first and used immediately by the slice above it.
 
-The change that makes a feature available to customers, by wiring up its entry point or activating its feature flag, is its **keystone**. It normally goes in the slice that finishes the feature, usually the last concept slice, so the review that completes the feature also switches it on. A pull request that does nothing but flip a switch wastes a review and makes the feature wait for it. A keystone gets a slice of its own only when it has to wait for something outside the stack, or is complex enough to deserve its own review (see [`planning-reviewable-slices`](../../.ai/skills/planning-reviewable-slices/SKILL.md)). Work that changes nothing customers see or rely on, such as a refactor, needs no keystone.
+The change that makes a feature available to customers, by wiring up its entry point or activating its feature flag, is its **keystone**. Where it goes is the author's choice. It is often simplest to put it in the slice that finishes the feature, usually the last concept slice, so the review that completes the feature also switches it on. A separate final pull request that only switches it on is also fine, for example when activation needs work of its own or has to wait for a product go-ahead (see [`planning-reviewable-slices`](../../.ai/skills/planning-reviewable-slices/SKILL.md)). Work that changes nothing customers see or rely on, such as a refactor, needs no keystone.
 
 A slice is not a commit (a slice may have several commits), not a ticket (a ticket may have many slices), and not a file type ("all the migrations" is a layer, not a slice).
 
@@ -61,7 +62,7 @@ Split a feature into complete, encapsulated concepts, not technical layers. [Goo
 
 **A concept lands; a layer waits.** A concept slice is a working increment. Its tests pass on their own and it can merge, unreachable by customers, as soon as it is approved. A horizontal layer is inert until the layers above it exist, so it tends to sit unmerged.
 
-**When layers make sense.** Horizontal slices are the exception, for two cases: shared foundation that several concepts depend on, and a single concept that is still too big after slicing. Google's grid is how we decide. Put the layers down the side and the concepts across the top; every cell is a candidate slice. Slicing by concept merges a whole column into one slice when it fits the budget. Slicing horizontally ships a row on its own.
+**When layers make sense.** Horizontal slices are the exception, for one case: shared foundation that several concepts depend on. Google's grid is how we decide. Put the layers down the side and the concepts across the top; every cell is a candidate slice. Slicing by concept merges a whole column into one slice when it fits the budget. Slicing horizontally ships a row on its own.
 
 | Layer                                     | Shared  | Pre-meeting reminder | Post-meeting follow-up |
 | ----------------------------------------- | ------- | -------------------- | ---------------------- |
@@ -71,7 +72,9 @@ Split a feature into complete, encapsulated concepts, not technical layers. [Goo
 | Scheduling and business rules             |         | in slice 2           | in slice 3             |
 | Shared foundation: migration, model, flag | slice 1 |                      |                        |
 
-Three slices: foundation, reminder, and follow-up. The follow-up slice finishes the feature, so it also activates the flag. If the reminder column alone came out over budget, it would split into two cells (rules first, then job, mail and UI), and nothing else would change. The decision rules and more examples are in [`planning-reviewable-slices`](../../.ai/skills/planning-reviewable-slices/SKILL.md).
+Three slices: foundation, reminder, and follow-up. The follow-up slice finishes the feature, so it also activates the flag.
+
+**A concept that is too big on its own** splits into smaller concepts, never into layers. If the reminder column alone came out over budget, it would become reminders for one kind of meeting first, then the remaining kinds, each slice complete with its rules, job, mail, UI and tests. Splitting it into layers instead (the rules in one slice, everything that uses them in the next) would leave each reviewer with half an idea that they cannot judge without the other half. If no such split exists, the concept stays in one larger slice, and its description says why. The decision rules and more examples are in [`planning-reviewable-slices`](../../.ai/skills/planning-reviewable-slices/SKILL.md).
 
 ## Our size budget, and why
 

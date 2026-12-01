@@ -1,6 +1,6 @@
 ---
 name: building-and-landing-stacks
-description: 'Use when building, opening, updating, rebasing, holding, merging or cancelling a stack of pull requests for planned slices; when running `gh stack` commands in a Canyon GBS repository; when opening a pull request for a slice or writing its description; when a pull request fails the "Stack policy" or "No hold label" check; when adding or removing the `hold` label; or when an approval was dismissed after a rebase. Covers our conventions on top of the generic `gh-stack` skill: draft-first pull requests, branch and title naming, describing a slice, responding to review in the right layer, approvals after rebases, landing as approved versus holding, merging bottom-up through the merge queue, hotfix stacks on `release/*`, and cancelling part-way. Do not use for: deciding how to split work (use `planning-reviewable-slices`), keeping unfinished work from customers (use `hiding-unfinished-work`), or reviewing a slice (use `reviewing-reviewable-slices`).'
+description: 'Use when building, opening, updating, rebasing, holding, merging or cancelling a stack of pull requests for planned slices; when running `gh stack` commands in a Canyon GBS repository; when a pull request fails the "Stack policy" or "No hold label" check; when adding or removing the `hold` label; or when an approval was dismissed after a rebase. Covers our conventions for GitHub stacked pull requests: building bottom-up, branch naming, opening slices as drafts, responding to review in the right slice, approvals after rebases, landing as approved versus holding, merging bottom-up through the merge queue, hotfix stacks on `release/*`, and cancelling part-way. Do not use for: deciding how to split work (use `planning-reviewable-slices`), writing a pull request title or description (use `writing-pull-requests`), keeping unfinished work from customers (use `hiding-unfinished-work`), or reviewing a slice (use `reviewing-reviewable-slices`).'
 license: Elastic-2.0
 metadata:
     author: canyongbs
@@ -10,7 +10,7 @@ metadata:
 
 A **stack** is a chain of pull requests where each targets the branch of the one below it and the bottom one targets `main` (or `release/*` for a hotfix). Use one whenever a planned slice builds on another slice that has not merged yet. Plan the slices first with `planning-reviewable-slices`. The reasoning is in [Reviewable Slices](https://github.com/canyongbs/common/blob/main/docs/explanations/reviewable-slices.md).
 
-**These conventions take precedence over the generic `gh-stack` skill** wherever they differ. In particular, a layer is a reviewable slice (usually a whole concept), not a technical layer such as "models" or "API".
+For command details, run `gh stack --help` or `gh stack <command> --help`. This skill covers how we use stacks. Each layer of a stack is a reviewable slice (usually a whole concept), not a technical layer such as "models" or "API".
 
 ## Rules that are enforced
 
@@ -35,26 +35,9 @@ gh stack submit --auto             # push every branch and open DRAFT pull reque
 - **Open each pull request as soon as its slice is ready.** You do not need to finish the whole stack first.
 - **Already opened plain pull requests that chain?** Link them into a stack with the "Create stack" banner on GitHub, or adopt the branches with `gh stack init <bottom> <next> …` and run `gh stack submit --auto`. Then re-run the Stack policy check.
 
-## Draft first, then ready for review
+## Open the pull requests
 
-1. `gh stack submit --auto` opens every new pull request as a **draft** (for a single pull request, use `gh pr create --draft`). CI and Copilot code review run on drafts, so you see their results before involving a person.
-2. When CI is green and you are happy with the slice, mark it ready (`gh pr ready <number>`). That triggers reviewer auto-assignment.
-3. **As an agent, never mark a pull request ready for review unless the user asks you to.** Leave that to the author.
-
-## Title and description
-
-- **Title:** `[KEY-N]: <what this slice does>`, for example `[ADVAPP-3100]: Send pre-meeting reminder emails`. Use `[Chore]: …` or `[Bugfix]: …` when there is no ticket. Do not number slices in the title (the stack map shows the order), and never use "and".
-- **Description:** fill in the repository's pull request template. In the technical description, cover **only this slice**:
-    1. What the product does after this slice merges.
-    2. What a reviewer should pay attention to.
-    3. How it was tested.
-    4. The ticket's acceptance criteria this slice covers, where the ticket has any.
-    5. If it is over 1,000 readable lines, why it is not split.
-    6. If it carries the `hold` label, or is a keystone-only slice, why.
-
-    Write it so a reviewer can understand this pull request without reading the rest of the stack. Do not paste the stack plan in.
-
-- **Cleanup tasks:** list any cleanup task the slice adds or changes, and whether it is marked `ready` (see `managing-cleanup-tasks`).
+`gh stack submit --auto` opens every new pull request as a **draft**. Write each title and description, and mark each one ready for review, as described in `writing-pull-requests`. In a stack, each description covers only its own slice; never paste the stack plan in.
 
 ## Respond to review in the right slice
 
@@ -107,4 +90,4 @@ gh pr edit <bottom-pr-number> --remove-label hold   # release it
 
 ---
 
-Related: `planning-reviewable-slices`, `hiding-unfinished-work`, `reviewing-reviewable-slices`, `managing-cleanup-tasks`.
+Related: `planning-reviewable-slices`, `writing-pull-requests`, `hiding-unfinished-work`, `reviewing-reviewable-slices`, `managing-cleanup-tasks`.
