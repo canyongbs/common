@@ -57,7 +57,7 @@ The keystone is the change that makes the feature available to customers. It is 
 - **Wiring:** register the resource or page, add the navigation item, mount the route, or add the action.
 - **Activation:** a migration that activates the flag, written as described in `managing-feature-flags`.
 
-**Put it in the slice that finishes the feature**, usually the last concept slice, rather than in a pull request of its own. A pull request that only flips a switch costs a review and delays the feature. Give the keystone its own last slice only when activation must wait for something outside the stack (a product or customer go-ahead, another ticket's work), or when the wiring or activation is complex enough to deserve its own review (see `planning-reviewable-slices`).
+**Where it goes is the author's choice.** It is often simplest to put it in the slice that finishes the feature, usually the last concept slice, so the review that completes the feature also switches it on. A separate final pull request that only wires or activates the feature is also fine, for example when activation needs work of its own or has to wait for a product go-ahead (see `planning-reviewable-slices`).
 
 In the slice that carries the keystone, also mark the cleanup task `ready: true`. Before it is approved, the feature must have been run end to end from the customer's entry point with the flag on. A stack that changes nothing customers see or rely on, such as a refactor, needs no keystone, and neither does work that sits behind another feature's flag, which that feature's own stack will activate.
 
@@ -71,7 +71,7 @@ Authors run this before marking a pull request ready; reviewers run it before ap
 - [ ] If this slice adds more cleanup, the feature's cleanup task is updated.
 - [ ] Tests cover the gated surface with the flag inactive (unreachable) and active (works).
 - [ ] Nothing customers already use changes without an abstraction or expand step that keeps the old path working.
-- [ ] If this slice carries the keystone: it finishes the feature (or, for a keystone-only slice, its description gives the reason), the cleanup task is now `ready: true`, and the feature has been run end to end with the flag on.
+- [ ] If this slice carries the keystone: the feature is finished, the cleanup task is now `ready: true`, and the feature has been run end to end with the flag on.
 
 ---
 

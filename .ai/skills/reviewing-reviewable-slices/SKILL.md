@@ -17,7 +17,7 @@ Review each slice on its own merits. Nobody reviews the whole stack: the author 
 3. **Apply the five tests** from `planning-reviewable-slices`:
     1. **One idea:** the title needs no "and".
     2. **Self-explanatory:** the description, the diff, the code it builds on and the ticket are enough; nothing depends on reading another pull request.
-    3. **Complete for its idea:** it has its own tests, and every new model, service, job or method is actually used in this slice. The exception is a foundation slice, or the lower part of a concept split because it was over budget: its new code may be used only by the slice directly above it, and its own tests must prove what it does.
+    3. **Complete for its idea:** it has its own tests, and every new model, service, job or method is actually used in this slice. The exception is a foundation slice: its new code may be used only by the slice directly above it, and its own tests must prove what it does.
     4. **Safe to land:** the application still works after it merges, migrations are tolerated by deployed code, and, **unless this slice finishes the ticket, nothing customers see or rely on changes**, even for parts that are finished on their own. Check the code, not the description: every new page, action, route, API field, notification and job trigger is unwired, or gated behind the feature's inactive release flag **in this slice**, behaviour customers already use is unchanged, and each gated path is tested with the flag on and off. Only the slice that finishes the ticket makes its work available. Use the checklist in `hiding-unfinished-work`.
     5. **Sized for one sitting:** check the readable-lines comment on the pull request against the budget.
 4. **Approve when the slice is right on its own.** Do not withhold approval because a slice above it does not exist yet; that is the stack working as intended.
@@ -25,12 +25,12 @@ Review each slice on its own merits. Nobody reviews the whole stack: the author 
 ## Push back on
 
 - A description that says what code the slice contains ("adds the models") rather than what the product does after it merges.
-- New models, services, jobs or methods with no caller in the slice (outside the foundation and split-concept exception), or "will be used in a later pull request".
+- New models, services, jobs or methods with no caller in the slice (outside the foundation exception), or "will be used in a later pull request".
+- One concept split into layers: an interface here and its callers in another slice, or code here and its tests elsewhere. Ask for smaller working concepts, or one larger slice with a stated reason.
 - A refactor or mechanical change mixed with a behaviour change.
 - A slice over 1,000 readable lines without a stated reason, or over 1,500 without serious justification. You may decline to review for size alone and ask for a split.
 - Anything from the ticket that a customer could see or would notice before the slice that finishes the ticket, even a part that is finished on its own.
 - The feature's release flag (one hiding unfinished work) activated before the slice that finishes the ticket. Zero-downtime flags that a lower slice activates in the migration that makes its schema change are fine, as long as nothing customers see or rely on changes.
-- A pull request that only activates a flag or wires an entry point, when that change could have gone in the slice that finishes the feature. It is justified only when activation must wait for something outside the stack, or the wiring or activation is complex enough to deserve its own review.
 
 ## Re-review after a rebase
 
@@ -42,7 +42,7 @@ When someone asks you to look over a plan before coding starts (this is optional
 
 - Are these the right concepts, and is each slice one of them?
 - Is the foundation slice really shared, and is it used by the slice directly above it?
-- Does the feature need a keystone, and is it in the slice that finishes the feature (or, if it is on its own, is the reason given)?
+- Does the feature need a keystone, and is it either in the slice that finishes the feature or in a final slice of its own?
 - Does every slice leave the application working, with nothing customers see or rely on changing before the slice that finishes the ticket?
 - Is the landing mode right, and is a hold justified?
 
@@ -50,7 +50,7 @@ A comment is enough.
 
 ## Review the slice that makes the feature available
 
-The keystone (wiring the entry point or activating the flag) normally comes with the slice that finishes the feature. Review that slice's own concept as usual, then also check:
+The keystone (wiring the entry point or activating the flag) often comes with the slice that finishes the feature, or in a final slice of its own. Review that slice as usual, then also check:
 
 - The keystone makes available only what this slice and the slices below have built and approved.
 - The feature has been run end to end from the customer's entry point with the flag on. Run it yourself; do not just read it.
@@ -63,4 +63,4 @@ Copilot code review is requested on every pull request once its checks pass. Tre
 
 ---
 
-Related: `planning-reviewable-slices`, `building-and-landing-stacks`, `hiding-unfinished-work`.
+Related: `planning-reviewable-slices`, `building-and-landing-stacks`, `writing-pull-requests`, `hiding-unfinished-work`.

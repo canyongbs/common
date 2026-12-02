@@ -48,7 +48,7 @@ Every slice must pass all five:
 
 1. **One idea.** The title needs no "and". If it does, it is two slices.
 2. **Self-explanatory.** A reviewer with no context understands what it does and why from the description, the diff, the code it builds on and the ticket, without reading the other slices. Nothing essential lives only in the author's head or another pull request.
-3. **Complete for its idea.** It includes its own tests, and a **real use** of every new model, service, job or method it adds. **One exception:** a foundation slice, or the lower part of a concept split because it was over budget, may add code whose only use is in the slice directly above it; its own tests must still prove what it does. Never add code that "will be used in a later pull request" for any other reason.
+3. **Complete for its idea.** It includes its own tests, and a **real use** of every new model, service, job or method it adds. **One exception:** a foundation slice may add code whose only use is in the slice directly above it; its own tests must still prove what it does. Never add code that "will be used in a later pull request" for any other reason.
 4. **Safe to land.** After it merges, the application still works for users and developers. Migrations are tolerated by the code already deployed (see the `zero-downtime` guideline), and, unless it finishes the ticket, it changes nothing customers see or rely on: new work is unwired or gated behind an inactive feature flag, and behaviour customers already use is unchanged (see `hiding-unfinished-work`).
 5. **Sized for one sitting.** Within the budget in section 2.
 
@@ -69,15 +69,11 @@ Plan with **Google's grid**: concepts across the top, layers down the side, each
 Decision rules:
 
 1. Default to **one slice per concept column**.
-2. Ship a horizontal row on its own only when two or more concepts share it (a **foundation** slice), or when a single column is over budget (then split that column into two cells, lower layers first).
-3. Never ship a row that nothing uses yet, except a foundation slice or the lower cell of an over-budget column, used by the slice directly above it.
-4. If the feature needs a **keystone** (wiring its entry point or activating its flag), put it in the slice that finishes the feature, usually the last concept slice. Do not plan a pull request that only flips a switch: it costs a review and delays the feature. Give the keystone its own last slice only when:
-    - activation must wait for something outside the stack, such as a product or customer go-ahead, or another ticket's work landing first; or
-    - the wiring or activation is complex enough to deserve its own review, such as a data migration with real logic or wiring across many entry points.
-
-    Say which applies in that slice's description. Work that changes nothing customers see or rely on, such as a refactor, needs no keystone.
-
-5. Refactors that prepare the ground go in their own slice **below** everything else, with no behaviour change.
+2. Ship a horizontal row on its own only when two or more concepts share it (a **foundation** slice).
+3. Never ship a row that nothing uses yet, except a foundation slice, used by the slice directly above it.
+4. **If one concept is over budget, split it into smaller concepts, never into layers.** Find a minimal version that works end to end and ship it first, then each addition on top (for example, reminders for one kind of meeting, then the remaining kinds). Each part must pass the five tests on its own. If no such split exists, keep the concept in one larger slice and say in its description why it is not split. An interface in one slice and its callers in the next, or code in one slice and its tests in another, leaves each reviewer with half an idea.
+5. If the feature needs a **keystone** (wiring its entry point or activating its flag), where it goes is the author's choice. It is often simplest to put it in the slice that finishes the feature, usually the last concept slice, so the review that completes the feature also switches it on. A separate final pull request that only wires or activates the feature is also fine, for example when activation needs work of its own or has to wait for a product go-ahead. Work that changes nothing customers see or rely on, such as a refactor, needs no keystone.
+6. Refactors that prepare the ground go in their own slice **below** everything else, with no behaviour change.
 
 **Signs you sliced horizontally by accident:** the description says what kind of code it contains ("adds the models and migrations") rather than what the product now does; the tests only prove code exists, not that a behaviour works; or you find yourself writing "will be used later".
 
@@ -88,8 +84,8 @@ Bottom to top:
 1. **Preparatory refactors**, if any (no behaviour change).
 2. **Anything another ticket is waiting on.** If a ticket is blocked by part of this work, put exactly that part at the bottom so it can be reviewed and merged first. The blocked ticket's author works on the parts that do not depend on it in the meantime, then continues from `main` once it merges.
 3. **Foundation slices.**
-4. **Concept slices**, each complete for its concept. The one that finishes the feature also carries the keystone.
-5. **A keystone-only slice**, only for the exceptions in section 4, rule 4.
+4. **Concept slices**, each complete for its concept. The one that finishes the feature usually also carries the keystone.
+5. **A keystone-only slice**, if you chose to keep it separate (section 4, rule 5).
 
 ## 6. Write the plan
 
@@ -98,7 +94,7 @@ Write one line per slice saying what the product does after it merges, then chec
 ```markdown
 ### Stack plan
 
-Ticket: KEY-123 (acceptance criteria referenced in each slice where they apply)
+Ticket: KEY-123
 Landing mode: land as approved
 Keystone: slice 3 activates `MeetingEmailsFeature`, because it finishes the feature
 
@@ -119,12 +115,12 @@ See [reference/examples.md](reference/examples.md) for candidate slices with ver
 
 - **Do** keep one pull request when the work fits the budget and is one idea.
 - **Do** stop and re-plan as soon as work in progress outgrows the budget.
-- **Do** include a use of every new class or method in the slice that adds it (or, for a foundation slice or the lower part of an over-budget concept, in the slice directly above it).
+- **Do** include a use of every new class or method in the slice that adds it (or, for a foundation slice, in the slice directly above it).
 - **Don't** split by file type or layer just to make pull requests smaller.
-- **Don't** plan a pull request that only activates a flag or wires an entry point, unless one of the exceptions in section 4, rule 4 applies.
+- **Don't** split one concept into layers to get it under the budget. Split it into smaller working concepts, or keep it whole and say why.
 - **Don't** let a slice change anything customers see or rely on before the slice that finishes the ticket, even a part that is finished on its own.
 - **Don't** mix a refactor or mechanical change with behaviour changes.
 
 ---
 
-Related: `building-and-landing-stacks`, `hiding-unfinished-work`, `reviewing-reviewable-slices`.
+Related: `building-and-landing-stacks`, `writing-pull-requests`, `hiding-unfinished-work`, `reviewing-reviewable-slices`.
