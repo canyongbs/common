@@ -3,10 +3,10 @@
     "type": "package",
     "license": "Elastic-2.0",
     "require": {
-        "filament/filament": "^4.11.6 || ^5.0",
+        "filament/filament": "^4.17.4 || ^5.12.4",
         "internachi/modular": "^3.0",
         "internachi/modularize": "^1.1",
-        "laravel/framework": "^12.15|^13.0",
+        "laravel/framework": "^12.75.0|^13.45.0",
         "laravel-notification-channels/webpush": "^11.0",
         "laravel/pennant": "^1.0",
         "laravel/prompts": "^0.3",
