@@ -7,9 +7,9 @@ on: # zizmor: ignore[concurrency-limits] callers set concurrency for their own e
     workflow_call:
         inputs:
             hold-label:
-                description: Name of the label that blocks merging while present.
+                description: Name of the label that blocks merging while present, matched case-insensitively.
                 type: string
-                default: hold
+                default: Hold
 
 permissions: {}
 
@@ -171,7 +171,7 @@ jobs:
                   # Fetch them before searching, so an API error fails the check instead of passing it.
                   labels="$(gh api --paginate "repos/$REPO/issues/$PR_NUMBER/labels?per_page=100" --jq '.[].name')"
 
-                  if grep -Fxq -- "$HOLD_LABEL" <<< "$labels"; then
+                  if grep -Fxiq -- "$HOLD_LABEL" <<< "$labels"; then
                       echo "::error title=On hold::This pull request has the '$HOLD_LABEL' label, so it (and any pull request stacked above it) cannot merge. Remove the label when it is ready to land."
                       echo 'See https://github.com/canyongbs/common/blob/main/docs/references/pr-checks.md#no-hold-label'
                       exit 1
