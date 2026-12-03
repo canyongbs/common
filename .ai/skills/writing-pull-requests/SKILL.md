@@ -31,7 +31,7 @@ Fill in every section of the repository's pull request template, and replace eve
 2. What a reviewer should pay attention to.
 3. How it was tested.
 4. If the size comment marks it as large (over 1,000 readable lines), why it is not split.
-5. If it carries the `hold` label, why.
+5. If it carries the `Hold` label, why.
 
 Write it so a reviewer can understand this pull request without reading any other. In a stack, do not describe the other slices and do not paste the stack plan in.
 

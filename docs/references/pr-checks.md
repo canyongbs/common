@@ -5,7 +5,7 @@ The checks and the pull request comment that support [Reviewable Slices](../expl
 | Check                                             | Blocks merging?    | Purpose                                                                                                |
 | ------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------ |
 | [Stack policy](#stack-policy)                     | Yes, once required | A pull request targets `main`, `release/*`, or the slice below it in a GitHub stack, and nothing else. |
-| [No hold label](#no-hold-label)                   | Yes, once required | A pull request with the `hold` label cannot merge, and neither can any slice stacked above it.         |
+| [No hold label](#no-hold-label)                   | Yes, once required | A pull request with the `Hold` label cannot merge, and neither can any slice stacked above it.         |
 | [Readable lines comment](#readable-lines-comment) | Never              | One comment, updated on every push, estimating the lines a reviewer must read against the size budget. |
 
 ## Stack policy
@@ -34,9 +34,9 @@ Closing these would mean many more API calls on every run, or blocking pull requ
 
 ## No hold label
 
-**What it checks.** The pull request does not have the `hold` label.
+**What it checks.** The pull request does not have the `Hold` label. The match ignores case, so `hold` also blocks merging.
 
-**Why.** This is how a stack is held to land together (see `building-and-landing-stacks`). Merging a stacked pull request merges every unmerged pull request below it, and every pull request in a stack must pass `main`'s required checks, so `hold` on the bottom pull request stops the whole stack from merging. Reviews, reviewer assignment and CI carry on as normal.
+**Why.** This is how a stack is held to land together (see `building-and-landing-stacks`). Merging a stacked pull request merges every unmerged pull request below it, and every pull request in a stack must pass `main`'s required checks, so `Hold` on the bottom pull request stops the whole stack from merging. Reviews, reviewer assignment and CI carry on as normal.
 
 **To release a hold,** remove the label. The check re-runs when labels change; if it does not, re-run it. A hold has no time limit.
 
@@ -110,7 +110,7 @@ The comment is skipped for merge queue runs, Dependabot, and pull requests from 
     ```
 
 2. Add `.github/pr-size-ignore.txt` if the repository has bulk or generated files beyond the built-in list.
-3. Create the `hold` label (Settings → Labels, or `gh label create hold --description "Do not merge yet; lands together later" --color B60205`).
+3. Create the `Hold` label (Settings → Labels, or `gh label create Hold --description "Do not merge yet: this pull request, and any stacked above it, lands later" --color B60205`).
 4. Open pull requests and confirm the checks behave as described above before making them required.
 5. Make **`PR Policy / Stack policy`** and **`PR Policy / No hold label`** required status checks for `main` (in classic branch protection or the `main` ruleset) and in the `release/*` ruleset. GitHub evaluates every pull request in a stack against the rules of the stack's base branch, so requiring them there covers every slice of every stack.
 

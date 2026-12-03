@@ -1,6 +1,6 @@
 ---
 name: building-and-landing-stacks
-description: 'Use when building, opening, updating, rebasing, holding, merging or cancelling a stack of pull requests for planned slices; when running `gh stack` commands in a Canyon GBS repository; when a pull request fails the "Stack policy" or "No hold label" check; when adding or removing the `hold` label; or when an approval was dismissed after a rebase. Covers our conventions for GitHub stacked pull requests: building bottom-up, branch naming, opening slices as drafts, responding to review in the right slice, approvals after rebases, landing as approved versus holding, merging bottom-up through the merge queue, hotfix stacks on `release/*`, and cancelling part-way. Do not use for: deciding how to split work (use `planning-reviewable-slices`), writing a pull request title or description (use `writing-pull-requests`), keeping unfinished work from customers (use `hiding-unfinished-work`), or reviewing a slice (use `reviewing-reviewable-slices`).'
+description: 'Use when building, opening, updating, rebasing, holding, merging or cancelling a stack of pull requests for planned slices; when running `gh stack` commands in a Canyon GBS repository; when a pull request fails the "Stack policy" or "No hold label" check; when adding or removing the `Hold` label; or when an approval was dismissed after a rebase. Covers our conventions for GitHub stacked pull requests: building bottom-up, branch naming, opening slices as drafts, responding to review in the right slice, approvals after rebases, landing as approved versus holding, merging bottom-up through the merge queue, hotfix stacks on `release/*`, and cancelling part-way. Do not use for: deciding how to split work (use `planning-reviewable-slices`), writing a pull request title or description (use `writing-pull-requests`), keeping unfinished work from customers (use `hiding-unfinished-work`), or reviewing a slice (use `reviewing-reviewable-slices`).'
 license: Elastic-2.0
 metadata:
     author: canyongbs
@@ -64,13 +64,13 @@ Choose the landing mode while planning.
 **Hold and land together.** Use it only for timing: when product is still deciding, or when a set of slices should be signed off as a whole before any of it lands. State the reason in the description of the pull request that carries the label. A hold is never a safety mechanism. If a slice is ejected from the merge queue, the slices below it can still land without it, so every slice must be safe on `main` by itself.
 
 ```bash
-gh pr edit <bottom-pr-number> --add-label hold      # nothing in the stack can merge
-gh pr edit <bottom-pr-number> --remove-label hold   # release it
+gh pr edit <bottom-pr-number> --add-label Hold      # nothing in the stack can merge
+gh pr edit <bottom-pr-number> --remove-label Hold   # release it
 ```
 
-- While `hold` is on a pull request, the required **No hold label** check fails, so it cannot merge, and neither can any slice above it. Reviews and CI carry on as normal.
+- While `Hold` is on a pull request, the required **No hold label** check fails, so it cannot merge, and neither can any slice above it. Reviews and CI carry on as normal.
 - A hold has no time limit and comes off only when someone removes the label.
-- To hold only part of a stack, put `hold` on the lowest slice that must wait; the slices below it can still land.
+- To hold only part of a stack, put `Hold` on the lowest slice that must wait; the slices below it can still land.
 - Holding costs rebases: every time `main` moves, the stack needs **Rebase stack** before it can merge.
 
 ## If the ticket is cancelled part-way
