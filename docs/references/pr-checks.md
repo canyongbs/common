@@ -110,7 +110,7 @@ The comment is skipped for merge queue runs, Dependabot, and pull requests from 
     ```
 
 2. Add `.github/pr-size-ignore.txt` if the repository has bulk or generated files beyond the built-in list.
-3. Create the `hold` label (Settings → Labels, or `gh label create hold --description "Do not merge yet; lands together later" --color B60205`).
+3. Create the `hold` label (Settings → Labels, or `gh label create hold --description "Do not merge yet: this pull request, and any stacked above it, lands later" --color B60205`).
 4. Open pull requests and confirm the checks behave as described above before making them required.
 5. Make **`PR Policy / Stack policy`** and **`PR Policy / No hold label`** required status checks for `main` (in classic branch protection or the `main` ruleset) and in the `release/*` ruleset. GitHub evaluates every pull request in a stack against the rules of the stack's base branch, so requiring them there covers every slice of every stack.
 
