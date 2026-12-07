@@ -41,6 +41,7 @@ use Illuminate\Testing\TestComponent;
 use Illuminate\Testing\TestResponse;
 use Illuminate\Testing\TestView;
 use Livewire\Component;
+use Livewire\Features\SupportTesting\Testable;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
@@ -105,6 +106,7 @@ class NoAssertSeeRule implements Rule
         TestComponent::class,
         Mailable::class,
         Component::class,
+        Testable::class,
         'Laravel\Dusk\Browser',
     ];
 
