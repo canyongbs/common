@@ -50,7 +50,7 @@ it('reports calls to the assertSee family of methods', function () use ($runPhpS
     $result = $runPhpStanOnNoAssertSeeFixture('tests/PHPStan/Fixtures/AssertSeeFixture.php');
 
     expect($result['exitCode'])->not->toBe(0);
-    expect(substr_count($result['output'], '"identifier":"Common.noAssertSee"'))->toBe(17);
+    expect(substr_count($result['output'], '"identifier":"Common.noAssertSee"'))->toBe(21);
 });
 
 it('does not report assertSeeLivewire or unrelated assertions', function () use ($runPhpStanOnNoAssertSeeFixture): void {

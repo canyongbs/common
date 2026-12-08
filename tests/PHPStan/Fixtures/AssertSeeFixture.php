@@ -34,13 +34,24 @@
 </COPYRIGHT>
 */
 
+class AssertSeeFixtureComponent extends \Livewire\Component {}
+
 class AssertSeeFixtureTest
 {
+    /**
+     * @param \Livewire\Features\SupportTesting\Testable<AssertSeeFixtureComponent> $testable
+     */
     public function test(
         \Illuminate\Testing\TestResponse $response,
         \Illuminate\Mail\Mailable $mailable,
         \Livewire\Component $component,
+        \Livewire\Features\SupportTesting\Testable $testable,
     ): void {
+        \Livewire\Livewire::test(AssertSeeFixtureComponent::class)->assertSee('foo');
+        \Livewire\Livewire::test(AssertSeeFixtureComponent::class)->assertSeeHtml('<p>foo</p>');
+        \Livewire\Livewire::test(AssertSeeFixtureComponent::class)->assertDontSee('foo');
+        $testable->assertSee('foo');
+
         $response->assertSee('foo');
         $response->assertSeeText('foo');
         $response->assertSeeHtml('<p>foo</p>');

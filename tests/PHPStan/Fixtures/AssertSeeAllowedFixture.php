@@ -50,5 +50,8 @@ class AssertSeeAllowedFixtureTest
         $response->assertViewHas('posts');
 
         $unrelated->assertSee('foo');
+
+        \Livewire\Livewire::test(UnrelatedClassWithAssertSeeMethod::class)->assertSet('foo', 'bar');
+        \Livewire\Livewire::test(UnrelatedClassWithAssertSeeMethod::class)->assertOk();
     }
 }
