@@ -33,6 +33,9 @@
 
 </COPYRIGHT>
 */
+
+use Livewire\Features\SupportTesting\Testable;
+
 $runPhpStanOnLivewireTestFixture = function (string $filePath): array {
     $basePath = dirname(__DIR__, 2);
     $phpstanBin = escapeshellarg($basePath . '/vendor/bin/phpstan');
@@ -50,4 +53,7 @@ it('infers the tested component from Livewire::test() and the manager test() met
     $result = $runPhpStanOnLivewireTestFixture('tests/PHPStan/Fixtures/LivewireTestReturnTypeFixture.php');
 
     expect($result['exitCode'])->toBe(0, "PHPStan should infer the tested component, or fall back to Livewire\\Component for aliases.\nOutput: {$result['output']}");
-});
+})->skip(
+    fn (): bool => ! str_contains((string) (new ReflectionClass(Testable::class))->getDocComment(), '@template'),
+    'Livewire\'s `Testable` is not generic in this Livewire version, so the extensions do nothing.',
+);
