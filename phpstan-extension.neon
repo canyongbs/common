@@ -11,6 +11,15 @@ services:
         class: CanyonGBS\Common\Support\PHPStan\WhereHasClosureTypeExtension
         tags:
             - phpstan.methodParameterClosureTypeExtension
+    # Infer the component from Livewire::test(). Remove once a Livewire release includes https://github.com/livewire/livewire/pull/10836.
+    -
+        class: CanyonGBS\Common\Support\PHPStan\LivewireTestReturnTypeExtension
+        tags:
+            - phpstan.broker.dynamicStaticMethodReturnTypeExtension
+    -
+        class: CanyonGBS\Common\Support\PHPStan\LivewireManagerTestReturnTypeExtension
+        tags:
+            - phpstan.broker.dynamicMethodReturnTypeExtension
     -
         class: CanyonGBS\Common\Rules\DeleteForceDeleteRestoreBulkEquivalents\DeleteForceDeleteRestoreBulkEquivalentsRule
         tags:

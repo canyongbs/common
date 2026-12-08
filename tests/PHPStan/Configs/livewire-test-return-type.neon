@@ -1,0 +1,15 @@
+parameters:
+    level: 6
+    ignoreErrors:
+        # Livewire's own LivewireManager::test() docblock reports this whether or not the extension is registered.
+        - identifier: argument.templateType
+
+services:
+    -
+        class: CanyonGBS\Common\Support\PHPStan\LivewireTestReturnTypeExtension
+        tags:
+            - phpstan.broker.dynamicStaticMethodReturnTypeExtension
+    -
+        class: CanyonGBS\Common\Support\PHPStan\LivewireManagerTestReturnTypeExtension
+        tags:
+            - phpstan.broker.dynamicMethodReturnTypeExtension
