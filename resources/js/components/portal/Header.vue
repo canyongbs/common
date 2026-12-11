@@ -34,6 +34,7 @@
 <script setup>
     import { ArrowRightEndOnRectangleIcon, ArrowRightStartOnRectangleIcon } from '@heroicons/vue/20/solid';
     import { ref } from 'vue';
+    import BaseBadge from '../BaseBadge.vue';
 
     const props = defineProps({
         headerLogo: {
@@ -135,6 +136,17 @@
                             >
                                 {{ item.label }}
                             </span>
+                            <BaseBadge
+                                v-if="item.badge !== undefined && item.badge !== null"
+                                :color="
+                                    isActive || isExactActive || item.activeRoutes?.includes($route.name)
+                                        ? 'primary'
+                                        : 'gray'
+                                "
+                                size="sm"
+                            >
+                                {{ item.badge }}
+                            </BaseBadge>
                         </a>
                     </router-link>
                 </li>
@@ -195,6 +207,17 @@
                             >
                                 {{ item.label }}
                             </span>
+                            <BaseBadge
+                                v-if="item.badge !== undefined && item.badge !== null"
+                                :color="
+                                    isActive || isExactActive || item.activeRoutes?.includes($route.name)
+                                        ? 'primary'
+                                        : 'gray'
+                                "
+                                size="sm"
+                            >
+                                {{ item.badge }}
+                            </BaseBadge>
                         </a>
                     </router-link>
                 </li>
