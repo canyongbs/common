@@ -36,24 +36,26 @@
 
 use CanyonGBS\Common\Filament\Forms\Components\Concerns\HasMaxTotalSize;
 use Filament\Forms\Components\FileUpload;
+use Filament\Schemas\Concerns\InteractsWithSchemas;
+use Filament\Schemas\Contracts\HasSchemas;
+use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class MaxTotalSizeFileUpload extends FileUpload
 {
     use HasMaxTotalSize;
+}
+
+class MaxTotalSizeFileUploadLivewire extends Component implements HasSchemas
+{
+    use InteractsWithSchemas;
 
     /**
-     * @var array<string, array{size: int}>
+     * @var array<string, mixed>
      */
-    public array $storedFiles = [];
-
-    /**
-     * @return array<string, array{size: int}>
-     */
-    public function getUploadedFiles(): array
-    {
-        return $this->storedFiles;
-    }
+    public array $data = [];
 }
 /**
  * @param array<int, int> $fileSizesInKilobytes
@@ -113,12 +115,26 @@ it('fails when the combined size exceeds the maximum even though each file is un
         ->toBe('The files must not be larger than 0.1 MB in total.');
 });
 
-it('counts files that are already stored alongside new uploads', function () use ($maxTotalSizeFailure, $temporaryUploads): void {
-    $upload = MaxTotalSizeFileUpload::make('files')->multiple()->maxTotalSize(100);
-    $upload->storedFiles = ['stored-file' => ['size' => 60 * 1024]];
+it('counts files that are already stored alongside new uploads', function (bool $shouldFetchFileInformation) use ($maxTotalSizeFailure, $temporaryUploads): void {
+    Storage::fake('public');
+    Storage::disk('public')->put('stored-file.pdf', str_repeat('a', 60 * 1024));
 
-    expect($maxTotalSizeFailure($upload, ['stored-file' => 'stored-file.pdf', ...$temporaryUploads([60])]))->not->toBeNull();
-});
+    $upload = MaxTotalSizeFileUpload::make('files')
+        ->disk('public')
+        ->multiple()
+        ->maxTotalSize(100)
+        ->fetchFileInformation($shouldFetchFileInformation)
+        ->container(Schema::make(new MaxTotalSizeFileUploadLivewire())->statePath('data'));
+
+    $files = ['stored-file' => 'stored-file.pdf'];
+    $upload->rawState($files);
+
+    expect($maxTotalSizeFailure($upload, [...$files, ...$temporaryUploads([60])]))->not->toBeNull()
+        ->and($maxTotalSizeFailure($upload, [...$files, ...$temporaryUploads([30])]))->toBeNull();
+})->with([
+    'fetching file information' => [true],
+    'not fetching file information' => [false],
+]);
 
 it('resolves the maximum from a closure', function () use ($maxTotalSizeFailure, $temporaryUploads): void {
     $upload = MaxTotalSizeFileUpload::make('files')->multiple()->maxTotalSize(fn (): int => 50);

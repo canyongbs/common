@@ -38,6 +38,8 @@ namespace CanyonGBS\Common\Filament\Forms\Components\Concerns;
 
 use Closure;
 use Illuminate\Support\Arr;
+use League\Flysystem\UnableToCheckFileExistence;
+use League\Flysystem\UnableToRetrieveMetadata;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
@@ -103,7 +105,7 @@ trait HasMaxTotalSize
             foreach ($files as $key => $file) {
                 $totalSizeInBytes += match (true) {
                     $file instanceof TemporaryUploadedFile => (int) $file->getSize(),
-                    is_string($file) => (int) ($storedFiles[$key]['size'] ?? 0),
+                    is_string($file) => $this->getStoredFileSize($file, $storedFiles[$key] ?? null),
                     default => 0,
                 };
             }
@@ -114,5 +116,26 @@ trait HasMaxTotalSize
 
             $fail($this->getValidationMessages()['max_total_size'] ?? ('The files must not be larger than ' . round($maxTotalSizeInKilobytes / 1024, 2) . ' MB in total.'));
         };
+    }
+
+    /**
+     * Uses the size Filament reports for a stored file, which `SpatieMediaLibraryFileUpload` reads from the media record.
+     * A `FileUpload` reports 0 when `fetchFileInformation(false)` is set, so the size is then read from the disk instead.
+     *
+     * @param array<string, mixed>|null $uploadedFile
+     */
+    protected function getStoredFileSize(string $file, ?array $uploadedFile): int
+    {
+        $reportedSize = (int) ($uploadedFile['size'] ?? 0);
+
+        if ($reportedSize > 0) {
+            return $reportedSize;
+        }
+
+        try {
+            return (int) $this->getDisk()->size($file);
+        } catch (UnableToCheckFileExistence | UnableToRetrieveMetadata) {
+            return 0;
+        }
     }
 }
