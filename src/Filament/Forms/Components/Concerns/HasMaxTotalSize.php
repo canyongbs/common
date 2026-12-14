@@ -41,9 +41,16 @@ use Illuminate\Support\Arr;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
- * Adds a limit on the combined size of all files in a multiple Filament file upload (such as
- * `SpatieMediaLibraryFileUpload`). Filament runs custom rules against each file individually, so the
- * total is validated by extending `getValidationRules()` on the whole list instead.
+ * Limits the combined size of all files in a multiple Filament file upload, such as a `FileUpload` or
+ * `SpatieMediaLibraryFileUpload` subclass. Filament applies rules added with `rules()` to each file on its
+ * own, so the total is checked by extending `getValidationRules()`, which validates the whole list.
+ *
+ * If the class using this trait also defines `getValidationRules()`, its own method replaces the trait's,
+ * so it must add `$this->getMaxTotalSizeValidationRule()` to its rules itself.
+ *
+ * The failure message can be changed with `validationMessages(['max_total_size' => '...'])`.
+ *
+ * @phpstan-ignore trait.unused (Used by file upload components in consuming applications.)
  */
 trait HasMaxTotalSize
 {
@@ -68,36 +75,44 @@ trait HasMaxTotalSize
     {
         $rules = parent::getValidationRules();
 
-        if ($this->getMaxTotalSize() === null) {
-            return $rules;
+        if ($maxTotalSizeRule = $this->getMaxTotalSizeValidationRule()) {
+            $rules[] = $maxTotalSizeRule;
         }
 
-        $rules[] = function (string $attribute, mixed $value, Closure $fail): void {
-            $maxTotalSizeInKilobytes = $this->getMaxTotalSize();
+        return $rules;
+    }
 
-            if ($maxTotalSizeInKilobytes === null) {
-                return;
+    public function getMaxTotalSizeValidationRule(): ?Closure
+    {
+        $maxTotalSizeInKilobytes = $this->getMaxTotalSize();
+
+        if ($maxTotalSizeInKilobytes === null) {
+            return null;
+        }
+
+        return function (string $attribute, mixed $value, Closure $fail) use ($maxTotalSizeInKilobytes): void {
+            $files = Arr::wrap($value);
+            $storedFiles = [];
+
+            if (array_filter($files, is_string(...)) !== []) {
+                $storedFiles = $this->getUploadedFiles() ?? [];
             }
 
-            $files = Arr::wrap($value);
-            $storedFiles = collect($files)->contains(fn (mixed $file): bool => is_string($file))
-                ? ($this->getUploadedFiles() ?? [])
-                : [];
+            $totalSizeInBytes = 0;
 
-            $totalSizeInBytes = collect($files)
-                ->sum(fn (mixed $file, int | string $key): int => match (true) {
+            foreach ($files as $key => $file) {
+                $totalSizeInBytes += match (true) {
                     $file instanceof TemporaryUploadedFile => (int) $file->getSize(),
                     is_string($file) => (int) ($storedFiles[$key]['size'] ?? 0),
                     default => 0,
-                });
+                };
+            }
 
             if ($totalSizeInBytes <= ($maxTotalSizeInKilobytes * 1024)) {
                 return;
             }
 
-            $fail('The files must not be larger than ' . round($maxTotalSizeInKilobytes / 1024, 2) . ' MB in total.');
+            $fail($this->getValidationMessages()['max_total_size'] ?? ('The files must not be larger than ' . round($maxTotalSizeInKilobytes / 1024, 2) . ' MB in total.'));
         };
-
-        return $rules;
     }
 }

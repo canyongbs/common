@@ -41,11 +41,28 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 class MaxTotalSizeFileUpload extends FileUpload
 {
     use HasMaxTotalSize;
+
+    /**
+     * @var array<string, array{size: int}>
+     */
+    public array $storedFiles = [];
+
+    /**
+     * @return array<string, array{size: int}>
+     */
+    public function getUploadedFiles(): array
+    {
+        return $this->storedFiles;
+    }
 }
+
 /**
  * @param array<int, int> $fileSizesInKilobytes
+ *
+ * @return array<int, TemporaryUploadedFile>
  */
-$temporaryUploads = function (array $fileSizesInKilobytes): array {
+function temporaryUploads(array $fileSizesInKilobytes): array
+{
     return array_map(
         fn (int $kilobytes): TemporaryUploadedFile => new class ($kilobytes) extends TemporaryUploadedFile {
             public function __construct(private int $kilobytes) {}
@@ -57,38 +74,67 @@ $temporaryUploads = function (array $fileSizesInKilobytes): array {
         },
         $fileSizesInKilobytes,
     );
-};
+}
 
-$maxTotalSizeFailure = function (MaxTotalSizeFileUpload $upload, array $files): ?string {
+/**
+ * @param array<int|string, mixed> $files
+ */
+function maxTotalSizeFailure(MaxTotalSizeFileUpload $upload, array $files): ?string
+{
     $failure = null;
-    $rule = collect($upload->getValidationRules())->last(fn (mixed $rule): bool => $rule instanceof Closure);
-    $rule('files', $files, function (string $message) use (&$failure): void {
+
+    $upload->getMaxTotalSizeValidationRule()('files', $files, function (string $message) use (&$failure): void {
         $failure = $message;
     });
 
     return $failure;
-};
+}
 
 it('adds no total size rule until a maximum is set', function (): void {
-    expect(MaxTotalSizeFileUpload::make('files')->multiple()->getValidationRules())
-        ->toHaveCount(count(FileUpload::make('files')->multiple()->getValidationRules()));
+    $upload = MaxTotalSizeFileUpload::make('files')->multiple();
+
+    expect($upload->getMaxTotalSizeValidationRule())->toBeNull()
+        ->and($upload->getValidationRules())->toHaveCount(count(FileUpload::make('files')->multiple()->getValidationRules()));
 });
 
-it('passes when the combined size is within the maximum', function () use ($maxTotalSizeFailure, $temporaryUploads): void {
-    $upload = MaxTotalSizeFileUpload::make('files')->multiple()->maxTotalSize(100);
+it('adds the total size rule to the validation rules once a maximum is set', function (): void {
+    $upload = MaxTotalSizeFileUpload::make('files')->multiple();
+    $rulesWithoutMaximum = count($upload->getValidationRules());
 
-    expect($maxTotalSizeFailure($upload, $temporaryUploads([40, 60])))->toBeNull();
+    expect($upload->maxTotalSize(100)->getValidationRules())->toHaveCount($rulesWithoutMaximum + 1);
 });
 
-it('fails when the combined size exceeds the maximum even though each file is under it', function () use ($maxTotalSizeFailure, $temporaryUploads): void {
+it('passes when the combined size is within the maximum', function (): void {
     $upload = MaxTotalSizeFileUpload::make('files')->multiple()->maxTotalSize(100);
 
-    expect($maxTotalSizeFailure($upload, $temporaryUploads([60, 60])))
+    expect(maxTotalSizeFailure($upload, temporaryUploads([40, 60])))->toBeNull();
+});
+
+it('fails when the combined size exceeds the maximum even though each file is under it', function (): void {
+    $upload = MaxTotalSizeFileUpload::make('files')->multiple()->maxTotalSize(100);
+
+    expect(maxTotalSizeFailure($upload, temporaryUploads([60, 60])))
         ->toBe('The files must not be larger than 0.1 MB in total.');
 });
 
-it('resolves the maximum from a closure', function () use ($maxTotalSizeFailure, $temporaryUploads): void {
+it('counts files that are already stored alongside new uploads', function (): void {
+    $upload = MaxTotalSizeFileUpload::make('files')->multiple()->maxTotalSize(100);
+    $upload->storedFiles = ['stored-file' => ['size' => 60 * 1024]];
+
+    expect(maxTotalSizeFailure($upload, ['stored-file' => 'stored-file.pdf', ...temporaryUploads([60])]))->not->toBeNull();
+});
+
+it('resolves the maximum from a closure', function (): void {
     $upload = MaxTotalSizeFileUpload::make('files')->multiple()->maxTotalSize(fn (): int => 50);
 
-    expect($maxTotalSizeFailure($upload, $temporaryUploads([60])))->not->toBeNull();
+    expect(maxTotalSizeFailure($upload, temporaryUploads([60])))->not->toBeNull();
+});
+
+it('uses a custom validation message when one is set', function (): void {
+    $upload = MaxTotalSizeFileUpload::make('files')
+        ->multiple()
+        ->maxTotalSize(100)
+        ->validationMessages(['max_total_size' => 'Attachments are too large.']);
+
+    expect(maxTotalSizeFailure($upload, temporaryUploads([60, 60])))->toBe('Attachments are too large.');
 });
