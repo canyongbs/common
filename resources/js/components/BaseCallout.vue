@@ -148,5 +148,9 @@
         <dl v-if="$slots.meta" class="flex flex-wrap gap-x-6 gap-y-3 md:flex-nowrap">
             <slot name="meta" />
         </dl>
+
+        <div v-if="$slots.actions" class="flex shrink-0 flex-wrap items-center gap-3">
+            <slot name="actions" />
+        </div>
     </section>
 </template>
