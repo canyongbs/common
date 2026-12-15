@@ -62,8 +62,21 @@ jobs:
                   head="$(jq -r '.head.ref' <<< "$pr")"
                   head_sha="$(jq -r '.head.sha' <<< "$pr")"
                   head_repo="$(jq -r '.head.repo.full_name // ""' <<< "$pr")"
-                  stack_number="$(jq -r '.stack.number // empty' <<< "$pr")"
-                  stack_base="$(jq -r '.stack.base.ref // empty' <<< "$pr")"
+
+                  # Prints a pull request's stack number and base branch, or nothing when it is not in a stack. The stack
+                  # is read with GraphQL, as REST pull requests no longer include it.
+                  stack_of() {
+                      gh api graphql \
+                          -f owner="${REPO%%/*}" \
+                          -f name="${REPO#*/}" \
+                          -F number="$1" \
+                          -f query='query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { stack { number baseRefName } } } }' \
+                          --jq '.data.repository.pullRequest.stack // empty | "\(.number) \(.baseRefName)"'
+                  }
+
+                  stack="$(stack_of "$PR_NUMBER")" \
+                      || fail 'Could not read the stack' "Reading the stack of #$PR_NUMBER failed." 'Re-run this check.'
+                  read -r stack_number stack_base <<< "$stack"
 
                   if ! is_trunk "$base"; then
                       if [ -z "$stack_number" ]; then
@@ -109,10 +122,10 @@ jobs:
                   while read -r number merge_sha; do
                       [ -n "$number" ] || continue
 
-                      stacked="$(gh api "repos/$REPO/pulls/$number" --jq '.stack != null')" \
+                      stacked="$(stack_of "$number")" \
                           || fail 'Could not read a merged pull request' "Reading #$number failed." 'Re-run this check.'
 
-                      if [ "$stacked" = 'true' ]; then
+                      if [ -n "$stacked" ]; then
                           continue
                       fi
 
