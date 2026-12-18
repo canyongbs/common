@@ -51,11 +51,42 @@
             type: String,
             default: null,
         },
+        variant: {
+            type: String,
+            default: 'default',
+            validator: (value) => ['default', 'topic'].includes(value),
+        },
     });
 </script>
 
 <template>
     <router-link
+        v-if="variant === 'topic'"
+        :to="to"
+        class="group flex w-full items-center gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-gray-950/5 transition duration-75 hover:bg-gray-50 sm:gap-4 sm:px-5 sm:py-5"
+    >
+        <div
+            v-if="icon"
+            v-html="icon"
+            class="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600 sm:size-12 [&>svg]:size-5 sm:[&>svg]:size-6"
+            aria-hidden="true"
+        ></div>
+
+        <div class="grid min-w-0 flex-1 gap-1">
+            <span class="text-base font-semibold text-pretty break-words text-gray-950">{{ name }}</span>
+            <p v-if="description" class="hidden text-sm text-pretty break-words text-gray-500 sm:block">
+                {{ description }}
+            </p>
+        </div>
+
+        <ChevronRightIcon
+            class="size-5 shrink-0 text-gray-400 transition duration-75 group-hover:translate-x-1 group-hover:text-brand-600"
+            aria-hidden="true"
+        />
+    </router-link>
+
+    <router-link
+        v-else
         :to="to"
         class="group flex items-start w-full gap-3 rounded-xl bg-white px-6 py-4 ring-1 ring-gray-950/5 transition duration-75 hover:bg-gray-50"
     >
