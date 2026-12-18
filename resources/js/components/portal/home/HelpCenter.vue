@@ -40,14 +40,23 @@
             type: Array,
             required: true,
         },
+        title: {
+            type: String,
+            default: 'Article Categories',
+        },
+        variant: {
+            type: String,
+            default: 'default',
+            validator: (value) => ['default', 'topic'].includes(value),
+        },
     });
 </script>
 
 <template>
     <div class="flex flex-col gap-4">
-        <Subheading title="Article Categories" />
+        <Subheading :title="title" />
 
-        <div class="grid gap-3 md:grid-cols-2">
+        <div class="grid md:grid-cols-2" :class="variant === 'topic' ? 'gap-2 md:gap-3' : 'gap-3'">
             <CategoryCard
                 v-for="category in categories"
                 :key="category.key"
@@ -55,6 +64,7 @@
                 :icon="category.icon"
                 :name="category.name"
                 :description="category.description"
+                :variant="variant"
             />
         </div>
     </div>
