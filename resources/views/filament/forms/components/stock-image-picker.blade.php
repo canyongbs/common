@@ -71,22 +71,15 @@
                 this.error = null
 
                 try {
-                    const response = await fetch(@js($getUrl()), {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({
-                            search: this.query,
-                            page: this.currentPage,
-                        }),
+                    const data = await this.$callSchemaComponentMethod('searchImages', {
+                        search: this.query,
+                        page: this.currentPage,
                     })
 
-                    if (! response.ok) {
+                    if (! data) {
                         throw new Error('Failed to fetch images')
                     }
 
-                    const data = await response.json()
                     this.images = data.data || []
                     this.currentPage = data.current_page || 1
                     this.lastPage = data.last_page || 1
