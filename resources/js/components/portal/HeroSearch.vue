@@ -92,6 +92,31 @@
         tagMenuButtonRef.value?.focus();
     };
 
+    const closeTagMenuOnFocusLeave = (event) => {
+        if (event.relatedTarget && !tagMenuRef.value?.contains(event.relatedTarget)) {
+            tagMenuOpen.value = false;
+        }
+    };
+
+    const moveTagMenuFocus = (event) => {
+        const items = [...event.currentTarget.querySelectorAll('[role="menuitemcheckbox"]')];
+        const currentIndex = items.indexOf(event.target);
+
+        const nextIndex = {
+            ArrowDown: (currentIndex + 1) % items.length,
+            ArrowUp: currentIndex <= 0 ? items.length - 1 : currentIndex - 1,
+            Home: 0,
+            End: items.length - 1,
+        }[event.key];
+
+        if (nextIndex === undefined) {
+            return;
+        }
+
+        event.preventDefault();
+        items[nextIndex]?.focus();
+    };
+
     defineExpose({
         focus: () => inputRef.value?.focus(),
     });
@@ -121,6 +146,7 @@
                 ref="tagMenuRef"
                 class="relative flex shrink-0 items-center border-s border-gray-200 ps-1 sm:ps-2"
                 @keydown.escape="closeTagMenu"
+                @focusout="closeTagMenuOnFocusLeave"
             >
                 <button
                     ref="tagMenuButtonRef"
@@ -146,12 +172,14 @@
                     role="menu"
                     aria-label="Filter by tag"
                     class="absolute end-0 top-full z-20 mt-3 max-h-72 w-64 overflow-y-auto rounded-lg bg-white p-1 shadow-lg ring-1 ring-gray-950/5"
+                    @keydown="moveTagMenuFocus"
                 >
                     <button
                         v-for="tag in tags"
                         :key="tag.id"
                         type="button"
                         role="menuitemcheckbox"
+                        tabindex="-1"
                         :aria-checked="selectedTags.includes(tag.id)"
                         @click="emit('toggle-tag', tag.id)"
                         class="flex w-full items-center justify-between gap-x-2 rounded-md px-3 py-2 text-start text-sm text-gray-700 outline-none transition duration-75 hover:bg-gray-50 focus-visible:bg-gray-50"
@@ -207,7 +235,7 @@
                     @input="emit('update:modelValue', $event.target.value)"
                     id="search"
                     autocomplete="off"
-                    placeholder="Search for articles and categories"
+                    :placeholder="placeholder"
                     class="block w-full appearance-none border-none bg-transparent ps-0 px-3 py-2 text-start text-sm leading-6 text-white placeholder:text-white/50 focus:placeholder:text-white/75 focus:ring-0 focus:outline-none [&::-webkit-search-cancel-button]:invert [&::-webkit-search-cancel-button]:brightness-0 [&::-webkit-search-cancel-button]:opacity-70 [&::-webkit-search-cancel-button]:hover:opacity-100"
                 />
             </div>

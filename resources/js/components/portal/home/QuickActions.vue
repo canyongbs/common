@@ -41,17 +41,9 @@
         },
     });
 
-    const desktopColumnClasses = {
-        1: 'lg:grid-cols-1',
-        2: 'lg:grid-cols-2',
-        3: 'lg:grid-cols-3',
-        4: 'lg:grid-cols-4',
-    };
-
-    const gridClasses = computed(() => [
-        props.actions.length > 1 ? 'grid-cols-2' : 'grid-cols-1',
-        desktopColumnClasses[props.actions.length],
-    ]);
+    const gridClasses = computed(() =>
+        props.actions.length > 1 ? 'grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none' : 'grid-cols-1',
+    );
 
     const dividerClasses = {
         vertical: 'before:absolute before:inset-y-4 before:start-0 before:w-px before:bg-gray-200',

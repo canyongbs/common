@@ -115,6 +115,12 @@
         accountMenuButtonRef.value?.focus();
     };
 
+    const closeAccountMenuOnFocusLeave = (event) => {
+        if (event.relatedTarget && !accountMenuRef.value?.contains(event.relatedTarget)) {
+            accountMenuOpen.value = false;
+        }
+    };
+
     const signOut = () => {
         accountMenuOpen.value = false;
         emit('logout');
@@ -356,6 +362,7 @@
                         ref="accountMenuRef"
                         class="relative"
                         @keydown.escape="closeAccountMenu"
+                        @focusout="closeAccountMenuOnFocusLeave"
                     >
                         <button
                             ref="accountMenuButtonRef"
@@ -397,6 +404,7 @@
                                     ref="signOutButtonRef"
                                     type="button"
                                     role="menuitem"
+                                    tabindex="-1"
                                     @click="signOut"
                                     class="flex w-full items-center gap-x-2 rounded-md px-3 py-2 text-sm font-medium text-gray-700 outline-none transition duration-75 hover:bg-gray-50 focus-visible:bg-gray-50"
                                 >
