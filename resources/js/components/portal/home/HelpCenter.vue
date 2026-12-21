@@ -53,10 +53,13 @@
 </script>
 
 <template>
-    <div class="flex flex-col gap-4">
-        <Subheading :title="title" />
+    <div class="flex flex-col" :class="variant === 'topic' ? 'gap-3 sm:gap-8' : 'gap-4'">
+        <h2 v-if="variant === 'topic'" class="px-1 text-xl font-semibold text-gray-950 sm:px-0 sm:text-2xl">
+            {{ title }}
+        </h2>
+        <Subheading v-else :title="title" />
 
-        <div class="grid md:grid-cols-2" :class="variant === 'topic' ? 'gap-2 md:gap-3' : 'gap-3'">
+        <div class="grid" :class="variant === 'topic' ? 'gap-1.5 sm:gap-5 lg:grid-cols-2' : 'gap-3 md:grid-cols-2'">
             <CategoryCard
                 v-for="category in categories"
                 :key="category.key"

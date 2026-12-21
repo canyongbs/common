@@ -46,44 +46,57 @@
     );
 
     const dividerClasses = {
-        vertical: 'before:absolute before:inset-y-4 before:start-0 before:w-px before:bg-gray-200',
+        vertical: 'before:absolute before:start-0 before:w-px before:bg-gray-200 lg:before:inset-y-5',
         desktopVertical:
-            'lg:before:absolute lg:before:inset-y-4 lg:before:start-0 lg:before:w-px lg:before:bg-gray-200',
-        mobileHorizontal: 'after:absolute after:inset-x-4 after:top-0 after:h-px after:bg-gray-200 lg:after:hidden',
+            'lg:before:absolute lg:before:inset-y-5 lg:before:start-0 lg:before:w-px lg:before:bg-gray-200',
+        mobileHorizontal: 'after:absolute after:top-0 after:h-px after:bg-gray-200 lg:after:hidden',
     };
 
     const tileClasses = (index) => {
         const isOddLastTile =
             props.actions.length > 1 && props.actions.length % 2 === 1 && index === props.actions.length - 1;
+        const isInFirstRow = index < 2;
+        const isInLastRow = index >= Math.ceil(props.actions.length / 2) * 2 - 2;
+        const isInFirstColumn = index % 2 === 0;
 
         return [
-            index % 2 === 1 && dividerClasses.vertical,
-            index % 2 === 0 && index > 0 && dividerClasses.desktopVertical,
-            index > 1 && dividerClasses.mobileHorizontal,
+            !isInFirstColumn && [
+                dividerClasses.vertical,
+                isInFirstRow ? 'before:top-2.5' : 'before:top-0',
+                isInLastRow ? 'before:bottom-2.5' : 'before:bottom-0',
+            ],
+            isInFirstColumn && index > 0 && dividerClasses.desktopVertical,
+            !isInFirstRow && [
+                dividerClasses.mobileHorizontal,
+                isInFirstColumn ? 'after:start-2.5' : 'after:start-0',
+                !isInFirstColumn || isOddLastTile ? 'after:end-2.5' : 'after:end-0',
+            ],
             isOddLastTile && 'col-span-2 lg:col-span-1',
         ];
     };
 </script>
 
 <template>
-    <nav aria-label="Quick actions" class="rounded-xl bg-white p-2 shadow-lg ring-1 ring-gray-950/5">
+    <nav aria-label="Quick actions" class="rounded-xl bg-white p-0.5 shadow-lg ring-1 ring-gray-950/5 lg:p-2">
         <ul class="grid" :class="gridClasses">
             <li v-for="(action, index) in actions" :key="action.key" class="relative" :class="tileClasses(index)">
                 <router-link
                     :to="action.to"
-                    class="group flex h-full flex-col items-center gap-3 rounded-lg p-4 text-center outline-none transition duration-75 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-brand-600 lg:flex-row lg:gap-4 lg:p-5 lg:text-start"
+                    class="group flex h-full flex-col items-center gap-1 rounded-lg px-3 py-2.5 text-center outline-none transition duration-75 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-brand-600 lg:flex-row lg:gap-4.5 lg:p-5 lg:text-start"
                 >
                     <span
-                        class="flex size-10 shrink-0 items-center justify-center rounded-lg"
+                        class="flex size-10 shrink-0 items-center justify-center rounded-lg lg:size-14 lg:rounded-xl"
                         :class="action.tone === 'warning' ? 'bg-amber-50 text-amber-600' : 'bg-brand-50 text-brand-600'"
                     >
-                        <component :is="action.icon" class="size-6" aria-hidden="true" />
+                        <component :is="action.icon" class="size-6 lg:size-7" aria-hidden="true" />
                     </span>
 
-                    <span class="flex min-w-0 flex-col gap-0.5">
-                        <span class="text-base font-semibold text-gray-950">{{ action.label }}</span>
+                    <span class="flex min-w-0 flex-col gap-0.5 lg:gap-1.5">
+                        <span class="text-base leading-5 font-semibold text-gray-950 lg:text-lg lg:leading-7">{{
+                            action.label
+                        }}</span>
                         <span
-                            class="text-sm"
+                            class="text-xs lg:text-sm"
                             :class="action.tone === 'warning' ? 'font-medium text-amber-800' : 'text-gray-500'"
                         >
                             {{ action.description }}

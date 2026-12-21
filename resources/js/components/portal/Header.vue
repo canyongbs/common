@@ -265,7 +265,7 @@
 
             <!-- Logo (mobile, centered) -->
             <router-link v-if="accountMenu" :to="{ name: 'home' }" class="absolute left-1/2 -translate-x-1/2 xl:hidden">
-                <img :src="headerLogo" :alt="appName" class="h-9 block" />
+                <img :src="headerLogo" :alt="appName" class="h-7.5 block" />
             </router-link>
 
             <!-- Logo (desktop) -->

@@ -79,18 +79,27 @@
             </div>
 
             <div
-                class="max-w-(--breakpoint-xl) flex flex-col gap-y-6 mx-auto px-6"
+                class="max-w-(--breakpoint-xl) flex flex-col mx-auto"
                 :class="
-                    hero ? ['relative pt-10 sm:pt-20', $slots.overlap ? 'pb-24 sm:pb-28' : 'pb-10 sm:pb-20'] : 'py-12'
+                    hero
+                        ? [
+                              'relative gap-y-3 px-3 pt-10 sm:gap-y-8 sm:px-6 sm:pt-24',
+                              $slots.overlap ? 'pb-15 sm:pb-32' : 'pb-10 sm:pb-20',
+                          ]
+                        : 'gap-y-6 px-6 py-12'
                 "
             >
                 <div class="flex flex-col gap-y-3 text-left">
                     <slot name="breadcrumbs" />
 
-                    <div class="flex flex-col" :class="hero ? 'max-w-2xl gap-y-3' : 'gap-y-2'">
+                    <div class="flex flex-col" :class="hero ? 'max-w-2xl gap-y-3 px-2 sm:px-0' : 'gap-y-2'">
                         <h1
-                            class="text-3xl font-bold text-white"
-                            :class="hero && 'tracking-tight text-balance sm:text-5xl'"
+                            class="font-bold text-white"
+                            :class="
+                                hero
+                                    ? 'text-[1.75rem] leading-[1.1] tracking-tight text-balance sm:text-[2.75rem]'
+                                    : 'text-3xl'
+                            "
                         >
                             <slot name="heading" />
                         </h1>
@@ -103,17 +112,20 @@
                     </div>
                 </div>
 
-                <div v-if="$slots.belowHeaderContent" :class="hero && 'max-w-4xl'">
+                <div v-if="$slots.belowHeaderContent" :class="hero && 'max-w-3xl'">
                     <slot name="belowHeaderContent" />
                 </div>
             </div>
         </div>
 
-        <div v-if="hero && $slots.overlap" class="relative max-w-(--breakpoint-xl) mx-auto -mt-16 px-6 sm:-mt-20">
+        <div v-if="hero && $slots.overlap" class="relative max-w-(--breakpoint-xl) mx-auto -mt-12 px-3 sm:px-6">
             <slot name="overlap" />
         </div>
 
-        <div class="max-w-(--breakpoint-xl) mx-auto px-6 py-8 flex flex-col gap-y-6">
+        <div
+            class="max-w-(--breakpoint-xl) mx-auto flex flex-col gap-y-6"
+            :class="hero ? ['px-3 pb-8 sm:px-6', $slots.overlap ? 'pt-5 sm:pt-15' : 'pt-8'] : 'px-6 py-8'"
+        >
             <slot />
         </div>
     </div>

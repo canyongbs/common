@@ -33,6 +33,10 @@
 -->
 <script setup>
     import { CheckIcon, ChevronDownIcon, MagnifyingGlassIcon, TagIcon, XMarkIcon } from '@heroicons/vue/20/solid';
+    import {
+        MagnifyingGlassIcon as MagnifyingGlassOutlineIcon,
+        TagIcon as TagOutlineIcon,
+    } from '@heroicons/vue/24/outline';
     import { nextTick, onUnmounted, ref, watch } from 'vue';
     import BaseBadge from '../BaseBadge.vue';
 
@@ -128,7 +132,7 @@
         <div
             class="flex items-center gap-x-1 rounded-xl bg-white p-1.5 shadow-lg ring-1 ring-gray-950/5 transition duration-75 focus-within:ring-2 focus-within:ring-brand-500 sm:gap-x-2 sm:p-2"
         >
-            <MagnifyingGlassIcon class="ms-2 hidden size-6 shrink-0 text-gray-400 sm:block" aria-hidden="true" />
+            <MagnifyingGlassOutlineIcon class="ms-2 hidden size-6 shrink-0 text-gray-400 sm:block" aria-hidden="true" />
 
             <input
                 ref="inputRef"
@@ -138,7 +142,7 @@
                 id="search"
                 autocomplete="off"
                 :placeholder="placeholder"
-                class="block min-w-0 flex-1 appearance-none border-none bg-transparent px-3 py-2 text-start text-base text-gray-950 placeholder:text-gray-500 focus:ring-0 focus:outline-none sm:px-2 sm:text-lg"
+                class="block min-w-0 flex-1 appearance-none border-none bg-transparent px-2 py-2 text-start text-base text-gray-950 placeholder:text-gray-500 focus:ring-0 focus:outline-none sm:text-lg"
             />
 
             <div
@@ -157,7 +161,7 @@
                     @click="tagMenuOpen = !tagMenuOpen"
                     class="flex items-center gap-x-1.5 rounded-lg px-2 py-2 text-sm font-medium text-gray-700 outline-none transition duration-75 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-brand-500"
                 >
-                    <TagIcon class="size-6 text-brand-600 sm:size-5" aria-hidden="true" />
+                    <TagOutlineIcon class="size-6 text-brand-600 sm:size-5" aria-hidden="true" />
                     <span class="hidden sm:inline">Filter by tag</span>
                     <BaseBadge v-if="selectedTags.length > 0" size="sm">{{ selectedTags.length }}</BaseBadge>
                     <ChevronDownIcon
@@ -197,9 +201,9 @@
             <button
                 type="submit"
                 aria-label="Search"
-                class="flex shrink-0 items-center justify-center rounded-lg bg-brand-600 px-3 py-2.5 text-sm font-semibold text-white outline-none transition duration-75 hover:bg-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/50 sm:px-6 sm:text-base"
+                class="flex shrink-0 items-center justify-center rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white outline-none transition duration-75 hover:bg-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/50 sm:px-6 sm:py-3 sm:text-base"
             >
-                <MagnifyingGlassIcon class="size-6 sm:hidden" aria-hidden="true" />
+                <MagnifyingGlassOutlineIcon class="size-6 sm:hidden" aria-hidden="true" />
                 <span class="hidden sm:inline">Search</span>
             </button>
         </div>
