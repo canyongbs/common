@@ -144,6 +144,7 @@
     <aside
         class="fixed inset-y-0 start-0 z-30 flex h-dvh w-80 flex-col bg-white shadow-xl ring-1 ring-gray-950/5 transition-all xl:hidden"
         :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+        :inert="!sidebarOpen"
     >
         <header class="flex h-16 shrink-0 items-center bg-white px-6 ring-1 ring-gray-950/5 shadow-xs">
             <div class="flex-1">
