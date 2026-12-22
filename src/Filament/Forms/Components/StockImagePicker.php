@@ -38,22 +38,49 @@ namespace CanyonGBS\Common\Filament\Forms\Components;
 
 use Closure;
 use Filament\Forms\Components\Field;
+use Filament\Support\Components\Attributes\Exposed;
+use Livewire\Attributes\Renderless;
+use Throwable;
 
 class StockImagePicker extends Field
 {
     protected string $view = 'common::filament.forms.components.stock-image-picker';
 
-    protected string | Closure | null $url = null;
+    protected ?Closure $searchImagesUsing = null;
 
-    public function url(string | Closure | null $url): static
+    /**
+     * The callback receives `$search` and `$page`, and returns the page of results as
+     * `array{data: array<array{url: string, preview_url: string, title: ?string}>, current_page: int, last_page: int, total: int}`.
+     */
+    public function searchImagesUsing(?Closure $callback): static
     {
-        $this->url = $url;
+        $this->searchImagesUsing = $callback;
 
         return $this;
     }
 
-    public function getUrl(): ?string
+    /**
+     * Called by the picker through the user's Livewire session, so searching needs no separate endpoint.
+     *
+     * @return array{data: array<array{url: string, preview_url: string, title: ?string}>, current_page: int, last_page: int, total: int} | null
+     */
+    #[Exposed]
+    #[Renderless]
+    public function searchImages(string $search, int $page = 1): ?array
     {
-        return $this->evaluate($this->url);
+        if (! $this->searchImagesUsing instanceof Closure) {
+            return null;
+        }
+
+        try {
+            return $this->evaluate($this->searchImagesUsing, [
+                'search' => $search,
+                'page' => max($page, 1),
+            ]);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return null;
+        }
     }
 }
