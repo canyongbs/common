@@ -142,7 +142,7 @@
                 id="search"
                 autocomplete="off"
                 :placeholder="placeholder"
-                class="block min-w-0 flex-1 appearance-none border-none bg-transparent px-2 py-2 text-start text-base text-gray-950 placeholder:text-gray-500 focus:ring-0 focus:outline-none sm:text-lg"
+                class="block min-w-0 flex-1 appearance-none border-none bg-transparent py-2 ps-2 pe-0 text-start text-base text-gray-950 placeholder:text-gray-500 focus:ring-0 focus:outline-none sm:pe-2 sm:text-lg"
             />
 
             <div
