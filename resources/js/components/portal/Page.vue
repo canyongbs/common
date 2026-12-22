@@ -31,28 +31,101 @@
 
 </COPYRIGHT>
 -->
-<script setup></script>
+<script setup>
+    import { ref, watch } from 'vue';
+
+    const props = defineProps({
+        hero: {
+            type: Boolean,
+            default: false,
+        },
+        heroImage: {
+            type: String,
+            default: null,
+        },
+    });
+
+    const heroImageFailed = ref(false);
+
+    watch(
+        () => props.heroImage,
+        () => (heroImageFailed.value = false),
+    );
+</script>
 
 <template>
     <div class="flex-1 bg-gray-50">
-        <div class="bg-[linear-gradient(to_right_bottom,rgba(var(--primary-500),1),rgba(var(--primary-800),1))]">
-            <div class="max-w-(--breakpoint-xl) flex flex-col gap-y-6 mx-auto px-6 py-12">
+        <div
+            :class="
+                hero
+                    ? 'relative bg-[linear-gradient(to_right,rgba(var(--primary-950),1),rgba(var(--primary-800),1)_55%,rgba(var(--primary-600),1))]'
+                    : 'bg-[linear-gradient(to_right_bottom,rgba(var(--primary-500),1),rgba(var(--primary-800),1))]'
+            "
+        >
+            <div
+                v-if="hero && heroImage && !heroImageFailed"
+                class="absolute inset-0 overflow-hidden"
+                aria-hidden="true"
+            >
+                <img
+                    :src="heroImage"
+                    alt=""
+                    class="size-full object-cover object-right sm:object-center"
+                    @error="heroImageFailed = true"
+                />
+                <div
+                    class="absolute inset-0 bg-[linear-gradient(to_right,rgba(var(--primary-950),0.95),rgba(var(--primary-950),0.8)_55%,rgba(var(--primary-950),0.5))] sm:bg-[linear-gradient(to_right,rgba(var(--primary-950),0.95),rgba(var(--primary-950),0.85)_45%,rgba(var(--primary-950),0.45)_65%,rgba(var(--primary-950),0.15))]"
+                ></div>
+            </div>
+
+            <div
+                class="max-w-(--breakpoint-xl) flex flex-col mx-auto"
+                :class="
+                    hero
+                        ? [
+                              'relative gap-y-3 px-3 pt-10 sm:gap-y-8 sm:px-6 sm:pt-24',
+                              $slots.overlap ? 'pb-15 sm:pb-32' : 'pb-10 sm:pb-20',
+                          ]
+                        : 'gap-y-6 px-6 py-12'
+                "
+            >
                 <div class="flex flex-col gap-y-3 text-left">
                     <slot name="breadcrumbs" />
 
-                    <div class="flex flex-col gap-y-2">
-                        <h1 class="text-3xl font-bold text-white"><slot name="heading" /></h1>
-                        <div v-if="$slots.description" class="text-sm text-white/75"><slot name="description" /></div>
+                    <div class="flex flex-col" :class="hero ? 'max-w-2xl gap-y-3 px-2 sm:px-0' : 'gap-y-2'">
+                        <h1
+                            class="font-bold text-white"
+                            :class="
+                                hero
+                                    ? 'text-[1.75rem] leading-[1.1] tracking-tight text-balance sm:text-[2.75rem]'
+                                    : 'text-3xl'
+                            "
+                        >
+                            <slot name="heading" />
+                        </h1>
+                        <div
+                            v-if="$slots.description"
+                            :class="hero ? 'hidden text-lg text-white/90 sm:block' : 'text-sm text-white/75'"
+                        >
+                            <slot name="description" />
+                        </div>
                     </div>
                 </div>
 
-                <div v-if="$slots.belowHeaderContent">
+                <div v-if="$slots.belowHeaderContent" :class="hero && 'max-w-3xl'">
                     <slot name="belowHeaderContent" />
                 </div>
             </div>
         </div>
 
-        <div class="max-w-(--breakpoint-xl) mx-auto px-6 py-8 flex flex-col gap-y-6">
+        <div v-if="hero && $slots.overlap" class="relative max-w-(--breakpoint-xl) mx-auto -mt-12 px-3 sm:px-6">
+            <slot name="overlap" />
+        </div>
+
+        <div
+            class="max-w-(--breakpoint-xl) mx-auto flex flex-col gap-y-6"
+            :class="hero ? ['px-3 pb-8 sm:px-6', $slots.overlap ? 'pt-5 sm:pt-15' : 'pt-8'] : 'px-6 py-8'"
+        >
             <slot />
         </div>
     </div>
