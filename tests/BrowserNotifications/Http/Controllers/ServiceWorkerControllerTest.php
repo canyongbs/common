@@ -46,6 +46,14 @@ it('serves a service worker that deduplicates by notification ID and opens its d
         ->assertSee("const actionUrl = event.notification.data?.action_url ?? '/'", false);
 });
 
+// The browser fetches this file while other requests are changing the session, such as an SSO redirect.
+it('does not send back a session or CSRF cookie that could replace a newer one', function (): void {
+    get(route('common.browser-notifications.service-worker'))
+        ->assertSuccessful()
+        ->assertCookieMissing(config()->string('session.cookie'))
+        ->assertCookieMissing('XSRF-TOKEN');
+});
+
 it('does not serve the service worker when VAPID is not configured', function (): void {
     config()->set('webpush.vapid.private_key', null);
 
