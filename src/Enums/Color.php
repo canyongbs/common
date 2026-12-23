@@ -63,6 +63,8 @@ enum Color: string implements HasLabel
 
     case Green = 'green';
 
+    case ForestGreen = 'forest-green';
+
     case Emerald = 'emerald';
 
     case Teal = 'teal';
@@ -95,7 +97,7 @@ enum Color: string implements HasLabel
     public function isShade(): bool
     {
         return match ($this) {
-            self::Black, self::LightGray, self::DarkGray, self::Navy => true,
+            self::Black, self::LightGray, self::DarkGray, self::Navy, self::ForestGreen => true,
             default => false,
         };
     }
@@ -107,6 +109,7 @@ enum Color: string implements HasLabel
             self::LightGray => ColorHelper::convertToRgb(FilamentColor::getColors()[self::Gray->value][300]),
             self::DarkGray => ColorHelper::convertToRgb(FilamentColor::getColors()[self::Gray->value][700]),
             self::Navy => 'rgb(0, 0, 128)',
+            self::ForestGreen => 'rgb(1, 68, 33)',
             default => ColorHelper::convertToRgb(FilamentColor::getColors()[$this->value][500]),
         };
     }
