@@ -54,6 +54,7 @@ describe('Color::isShade()', function (): void {
         'light gray' => Color::LightGray,
         'dark gray' => Color::DarkGray,
         'navy' => Color::Navy,
+        'forest green' => Color::ForestGreen,
     ]);
 
     it('does not mark palette colors as shades', function (Color $color): void {
@@ -75,6 +76,10 @@ describe('Color::getRgb()', function (): void {
         expect(Color::Navy->getRgb())->toBe('rgb(0, 0, 128)');
     });
 
+    it('returns forest green for the Forest Green shade', function (): void {
+        expect(Color::ForestGreen->getRgb())->toBe('rgb(1, 68, 33)');
+    });
+
     it('returns an rgb string for every color', function (Color $color): void {
         expect($color->getRgb())->toStartWith('rgb(');
     })->with(Color::cases());
@@ -83,7 +88,8 @@ describe('Color::getRgb()', function (): void {
 describe('Color::getLabel()', function (): void {
     it('humanizes multi-word color names', function (): void {
         expect(Color::LightGray->getLabel())->toBe('Light Gray')
-            ->and(Color::DarkGray->getLabel())->toBe('Dark Gray');
+            ->and(Color::DarkGray->getLabel())->toBe('Dark Gray')
+            ->and(Color::ForestGreen->getLabel())->toBe('Forest Green');
     });
 
     it('keeps single-word color names intact', function (): void {
