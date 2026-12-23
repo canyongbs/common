@@ -114,6 +114,13 @@
     "config": {
         "allow-plugins": {
             "pestphp/pest-plugin": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-fzw3-cjhk-3239": "Temporary: Filament requires openspout ^4.23, which has no patched release. Remove once Filament allows a patched version."
+                }
+            }
         }
     }
 }
