@@ -66,10 +66,14 @@ use Filament\Support\Colors\Color;
 use Filament\Support\Facades\FilamentAsset;
 use Filament\Support\Facades\FilamentColor;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Composer;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 use NotificationChannels\WebPush\ReportHandlerInterface;
 use NotificationChannels\WebPush\WebPushChannel;
 use Spatie\LaravelPackageTools\Package;
@@ -205,8 +209,17 @@ class CommonServiceProvider extends PackageServiceProvider
     {
         Route::middleware($browserNotifications->getRouteMiddleware())
             ->group(function () use ($browserNotifications): void {
+                // The browser fetches this file while other requests are changing the session, such as an SSO
+                // redirect. Without these, a late response cannot replace the newer session cookie.
                 Route::get('/browser-notifications/service-worker.js', ServiceWorkerController::class)
-                    ->name('common.browser-notifications.service-worker');
+                    ->name('common.browser-notifications.service-worker')
+                    ->withoutMiddleware([
+                        StartSession::class,
+                        ShareErrorsFromSession::class,
+                        PreventRequestForgery::class,
+                        VerifyCsrfToken::class,
+                        'Spatie\Multitenancy\Http\Middleware\EnsureValidTenantSession',
+                    ]);
 
                 Route::middleware($browserNotifications->getAuthMiddleware())
                     ->group(function (): void {
