@@ -34,7 +34,12 @@
 </COPYRIGHT>
 */
 
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Http\Request;
+
 use function Pest\Laravel\get;
+
+use Symfony\Component\HttpFoundation\Response;
 
 it('serves a service worker that deduplicates by notification ID and opens its destination', function (): void {
     get(route('common.browser-notifications.service-worker'))
@@ -48,8 +53,34 @@ it('serves a service worker that deduplicates by notification ID and opens its d
 
 // The browser fetches this file while other requests are changing the session, such as an SSO redirect.
 it('does not send back a session or CSRF cookie that could replace a newer one', function (): void {
+    // Stands in for the multitenancy package's guard, which apps add to `web` and which needs a session.
+    app()->bind('Spatie\Multitenancy\Http\Middleware\EnsureValidTenantSession', fn (): object => new class () {
+        public function handle(Request $request, Closure $next): mixed
+        {
+            $request->session();
+
+            return $next($request);
+        }
+    });
+
+    app()->bind('test.route-group-middleware', fn (): object => new class () {
+        public function handle(Request $request, Closure $next): mixed
+        {
+            $response = $next($request);
+            assert($response instanceof Response);
+            $response->headers->set('X-Route-Group-Middleware', 'ran');
+
+            return $response;
+        }
+    });
+
+    app(Kernel::class)
+        ->appendMiddlewareToGroup('web', 'Spatie\Multitenancy\Http\Middleware\EnsureValidTenantSession')
+        ->appendMiddlewareToGroup('web', 'test.route-group-middleware');
+
     get(route('common.browser-notifications.service-worker'))
         ->assertSuccessful()
+        ->assertHeader('X-Route-Group-Middleware', 'ran')
         ->assertCookieMissing(config()->string('session.cookie'))
         ->assertCookieMissing('XSRF-TOKEN');
 });
