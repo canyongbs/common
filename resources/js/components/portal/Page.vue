@@ -43,6 +43,10 @@
             type: String,
             default: null,
         },
+        heroGradient: {
+            type: Boolean,
+            default: false,
+        },
     });
 
     const heroImageFailed = ref(false);
@@ -56,11 +60,12 @@
 <template>
     <div class="flex-1 bg-gray-50">
         <div
-            :class="
-                hero
-                    ? 'relative bg-[linear-gradient(to_right,rgba(var(--primary-950),1),rgba(var(--primary-800),1)_55%,rgba(var(--primary-600),1))]'
-                    : 'bg-[linear-gradient(to_right_bottom,rgba(var(--primary-500),1),rgba(var(--primary-800),1))]'
-            "
+            :class="[
+                hero && 'relative',
+                hero || heroGradient
+                    ? 'bg-[linear-gradient(to_right,rgba(var(--primary-950),1),rgba(var(--primary-800),1)_55%,rgba(var(--primary-600),1))]'
+                    : 'bg-[linear-gradient(to_right_bottom,rgba(var(--primary-500),1),rgba(var(--primary-800),1))]',
+            ]"
         >
             <div
                 v-if="hero && heroImage && !heroImageFailed"
