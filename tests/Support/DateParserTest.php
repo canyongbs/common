@@ -63,4 +63,5 @@ it('returns null for a value that is not a parseable date', function (mixed $val
     'not a string' => [20190530, null],
     'not a date' => ['not a date', null],
     'wrong format' => ['2024-08-26', 'm-d-Y'],
+    'null byte with a format' => ["2024-08-26\0", 'Y-m-d'],
 ]);

@@ -54,7 +54,8 @@ class DateParser
         }
 
         if ($format !== null) {
-            if (! CarbonImmutable::canBeCreatedFromFormat($value, $format)) {
+            // PHP throws a ValueError, rather than failing to parse, when the value has a null byte.
+            if (str_contains($value, "\0") || ! CarbonImmutable::canBeCreatedFromFormat($value, $format)) {
                 return null;
             }
 
