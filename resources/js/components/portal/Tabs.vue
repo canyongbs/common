@@ -48,6 +48,11 @@
             type: Boolean,
             default: false,
         },
+        variant: {
+            type: String,
+            default: 'pills',
+            validator: (value) => ['pills', 'underline'].includes(value),
+        },
         label: {
             type: String,
             default: null,
@@ -59,6 +64,32 @@
     });
 
     const emit = defineEmits(['update:modelValue']);
+
+    const navClasses = computed(() => {
+        if (props.variant === 'underline') {
+            return 'gap-x-8';
+        }
+
+        return [
+            'gap-x-1',
+            props.contained
+                ? 'border-b border-gray-200 px-3 py-2.5'
+                : 'rounded-lg bg-white p-2 shadow-sm ring-1 ring-gray-950/5',
+        ];
+    });
+
+    function tabClasses(tab) {
+        const isSelected = props.modelValue === tab.value;
+
+        if (props.variant === 'underline') {
+            return [
+                'border-b-2 py-4 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600',
+                isSelected ? 'border-brand-600' : 'border-transparent hover:border-gray-300',
+            ];
+        }
+
+        return ['rounded-md px-3 py-2', isSelected ? 'bg-gray-50' : 'hover:bg-gray-50 focus-visible:bg-gray-50'];
+    }
 
     const tabElements = [];
 
@@ -92,16 +123,7 @@
 </script>
 
 <template>
-    <nav
-        class="flex max-w-full gap-x-1 overflow-x-auto"
-        :class="
-            contained
-                ? 'border-b border-gray-200 px-3 py-2.5'
-                : 'rounded-lg bg-white p-2 shadow-sm ring-1 ring-gray-950/5'
-        "
-        role="tablist"
-        :aria-label="label ?? undefined"
-    >
+    <nav class="flex max-w-full overflow-x-auto" :class="navClasses" role="tablist" :aria-label="label ?? undefined">
         <button
             v-for="(tab, index) in tabs"
             :key="tab.value"
@@ -114,8 +136,8 @@
             :aria-controls="idPrefix ? `${idPrefix}-panel-${tab.value}` : undefined"
             @click="emit('update:modelValue', tab.value)"
             @keydown="onKeydown($event, index)"
-            class="flex items-center justify-center gap-x-2 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition duration-75 outline-none"
-            :class="modelValue === tab.value ? 'bg-gray-50' : 'hover:bg-gray-50 focus-visible:bg-gray-50'"
+            class="flex items-center justify-center gap-x-2 text-sm font-medium whitespace-nowrap transition duration-75 outline-none"
+            :class="tabClasses(tab)"
         >
             <component
                 v-if="tab.icon"

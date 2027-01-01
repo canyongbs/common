@@ -37,23 +37,33 @@
             type: Boolean,
             default: false,
         },
+        flushToolbar: {
+            type: Boolean,
+            default: false,
+        },
     });
 </script>
 
 <template>
     <div class="overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-gray-950/5">
-        <div v-if="$slots.toolbar" class="border-b border-gray-200 px-4 py-3 sm:px-6">
+        <div v-if="$slots.toolbar" :class="['border-b border-gray-200', !flushToolbar && 'px-4 py-3 sm:px-6']">
             <slot name="toolbar" />
         </div>
 
         <div :class="['transition-opacity', loading && 'opacity-60']" :aria-busy="loading ? 'true' : undefined">
             <slot v-if="$slots.empty" name="empty" />
 
-            <div v-else class="overflow-x-auto">
-                <table class="w-full text-left text-sm text-gray-600">
-                    <slot />
-                </table>
-            </div>
+            <template v-else>
+                <div v-if="$slots.stacked" class="md:hidden">
+                    <slot name="stacked" />
+                </div>
+
+                <div :class="['overflow-x-auto', $slots.stacked && 'hidden md:block']">
+                    <table class="w-full text-left text-sm text-gray-600">
+                        <slot />
+                    </table>
+                </div>
+            </template>
         </div>
 
         <slot name="footer" />

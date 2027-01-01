@@ -183,12 +183,14 @@
         xs: 'min-w-4 px-0.5 py-0 text-xs tracking-tighter',
         sm: 'min-w-5 px-1.5 py-0.5 text-xs tracking-tight',
         md: 'min-w-6 px-2 py-1 text-xs',
+        lg: 'min-w-7 px-2.5 py-1 text-sm',
     };
 
     const ICON_SIZE_CLASSES = {
         xs: 'h-2.5 w-2.5',
         sm: 'h-3 w-3',
         md: 'h-3 w-3',
+        lg: 'h-4 w-4',
     };
 
     const props = defineProps({
@@ -220,7 +222,7 @@
         size: {
             type: String,
             default: 'md',
-            validator: (v) => ['xs', 'sm', 'md'].includes(v),
+            validator: (v) => ['xs', 'sm', 'md', 'lg'].includes(v),
         },
         icon: {
             type: [Object, Function],
